@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import type { User, AuthResponse } from '../types/auth';
-import api from '../services/api';
+import type { User as SupabaseUser } from '@supabase/supabase-js';
+import type { User } from '../types/auth';
+import { supabase } from '../lib/supabase';
 
 interface AuthContextType {
   user: User | null;
@@ -13,57 +14,71 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+function mapUser(sbUser: SupabaseUser | null): User | null {
+  if (!sbUser) return null;
+  return {
+    id: sbUser.id,
+    email: sbUser.email ?? '',
+    roles: ['ROLE_USER'],
+  };
+}
+
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
 
-  // Restore session on mount
   useEffect(() => {
-    const savedUser = localStorage.getItem('user');
-    const token = localStorage.getItem('accessToken');
-    if (savedUser && token) {
-      setUser(JSON.parse(savedUser));
-    }
-    setLoading(false);
+    let active = true;
+
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (!active) return;
+      setUser(mapUser(session?.user ?? null));
+      setLoading(false);
+    });
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!active) return;
+      setUser(mapUser(session?.user ?? null));
+      setLoading(false);
+    });
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
   const login = async (email: string, password: string) => {
-    try {
-      const response = await api.post<AuthResponse>('/api/auth/login', { email, password });
-      const { token, refreshToken, id, email: userEmail, roles } = response.data;
-
-      const loggedUser: User = { id, email: userEmail, roles };
-
-      localStorage.setItem('accessToken', token);
-      localStorage.setItem('refreshToken', refreshToken);
-      localStorage.setItem('user', JSON.stringify(loggedUser));
-
-      setUser(loggedUser);
-    } catch (error) {
-      throw error;
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) {
+      throw Object.assign(new Error(error.message), {
+        response: { data: { message: error.message } },
+      });
     }
+    setUser(mapUser(data.user));
   };
 
   const register = async (email: string, password: string, studentName: string) => {
-    try {
-      await api.post('/api/auth/register', { email, password, studentName });
-    } catch (error) {
-      throw error;
+    const { error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data: { student_name: studentName },
+      },
+    });
+    if (error) {
+      throw Object.assign(new Error(error.message), {
+        response: { data: { message: error.message } },
+      });
     }
   };
 
   const logout = async () => {
-    try {
-      // Call backend logout to revoke the refresh token in the database
-      await api.post('/api/auth/logout');
-    } catch (error) {
+    const { error } = await supabase.auth.signOut();
+    if (error) {
       console.error('Logout request failed', error);
-    } finally {
-      localStorage.removeItem('accessToken');
-      localStorage.removeItem('refreshToken');
-      localStorage.removeItem('user');
-      setUser(null);
     }
+    setUser(null);
   };
 
   const isAuthenticated = !!user;

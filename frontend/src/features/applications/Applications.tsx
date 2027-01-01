@@ -17,18 +17,10 @@ import { useApplications } from './useApplications';
 import ApplicationModal from './ApplicationModal';
 import type { Application } from './applicationService';
 import { STATUS_COLORS, STATUS_LABELS, ALL_STATUSES, type ApplicationStatus } from './types';
+import Button from '../../components/ui/Button';
+import StatusBadge from '../../components/ui/StatusBadge';
+import StickyCard from '../../components/ui/StickyCard';
 
-/**
- * Applications — the main job applications management page.
- *
- * Features:
- * - Sortable columns (click header to sort, click again to toggle asc/desc)
- * - Status filter chips (filter by a single status)
- * - Client-side search (filters the current page by company/role name)
- * - Add / Edit modal
- * - Delete with inline confirmation
- * - Pagination controls
- */
 const Applications: React.FC = () => {
   const {
     applications,
@@ -52,8 +44,7 @@ const Applications: React.FC = () => {
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Client-side search filter (within the current page)
-  const filtered = applications.filter(app => {
+  const filtered = applications.filter((app) => {
     if (!searchQuery.trim()) return true;
     const q = searchQuery.toLowerCase();
     return (
@@ -86,75 +77,72 @@ const Applications: React.FC = () => {
       setDeletingId(null);
     } else {
       setDeletingId(id);
-      // Auto-cancel confirmation after 3 seconds
       setTimeout(() => setDeletingId(null), 3000);
     }
   };
 
-  // Sort icon helper
   const SortIcon = ({ field }: { field: string }) => {
-    if (sortBy !== field) return <ChevronUpDownIcon className="w-3.5 h-3.5 text-zinc-400" />;
+    if (sortBy !== field) return <ChevronUpDownIcon className="w-3.5 h-3.5 text-ink-muted" />;
     return sortDir === 'asc'
-      ? <ChevronUpIcon className="w-3.5 h-3.5 text-brand-500" />
-      : <ChevronDownIcon className="w-3.5 h-3.5 text-brand-500" />;
+      ? <ChevronUpIcon className="w-3.5 h-3.5 text-primary" />
+      : <ChevronDownIcon className="w-3.5 h-3.5 text-primary" />;
   };
 
   return (
     <div className="space-y-5">
       {/* ── Page header ── */}
-      <div className="flex items-start justify-between">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-xl font-bold text-zinc-900 dark:text-white">Applications</h2>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">
+          <span className="font-hand text-xl text-primary leading-none">every opportunity</span>
+          <h2 className="text-xl font-bold text-ink">Applications</h2>
+          <p className="text-sm text-ink-muted mt-0.5">
             {totalElements} application{totalElements !== 1 ? 's' : ''} tracked
           </p>
         </div>
-        <button
-          onClick={openCreate}
-          className="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-xl transition shadow-sm"
-        >
+        <Button onClick={openCreate}>
           <PlusIcon className="w-4 h-4" />
           Add Application
-        </button>
+        </Button>
       </div>
 
       {/* ── Filters + Search ── */}
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3">
         {/* Search */}
-        <div className="relative flex-1 min-w-48">
-          <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
+        <div className="relative flex-1 min-w-[200px]">
+          <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-muted" />
           <input
             value={searchQuery}
-            onChange={e => setSearchQuery(e.target.value)}
+            onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search company or role…"
-            className="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700
-                       bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100
-                       focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-opacity-30 transition"
+            aria-label="Search company or role"
+            className="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-border bg-surface text-ink placeholder:text-ink-muted/70 focus:outline-none focus:ring-2 focus:ring-primary-ring focus:border-primary transition-colors"
           />
         </div>
 
         {/* Status filter chips */}
         <div className="flex items-center gap-2 flex-wrap">
-          <FunnelIcon className="w-4 h-4 text-zinc-400 shrink-0" />
+          <FunnelIcon className="w-4 h-4 text-ink-muted shrink-0" />
           <button
+            type="button"
             onClick={() => { setStatusFilter(undefined); setPage(0); }}
-            className={`px-3 py-1 text-xs font-medium rounded-full border transition
-              ${statusFilter === undefined
-                ? 'bg-brand-600 text-white border-brand-600'
-                : 'border-zinc-200 dark:border-zinc-700 text-zinc-500 hover:border-brand-400 hover:text-brand-600 dark:hover:text-brand-400'
-              }`}
+            className={`px-3 py-1 text-xs font-semibold rounded-full border transition-colors cursor-pointer ${
+              statusFilter === undefined
+                ? 'bg-primary text-white border-primary'
+                : 'bg-surface border-border text-ink-muted hover:border-primary hover:text-primary'
+            }`}
           >
             All
           </button>
-          {ALL_STATUSES.map(s => (
+          {ALL_STATUSES.map((s) => (
             <button
               key={s}
+              type="button"
               onClick={() => { setStatusFilter(s as ApplicationStatus); setPage(0); }}
-              className={`px-3 py-1 text-xs font-medium rounded-full border transition
-                ${statusFilter === s
-                  ? STATUS_COLORS[s].badge + ' border-transparent'
-                  : 'border-zinc-200 dark:border-zinc-700 text-zinc-500 hover:border-zinc-300 dark:hover:border-zinc-600'
-                }`}
+              className={`px-3 py-1 text-xs font-semibold rounded-full border transition-colors cursor-pointer ${
+                statusFilter === s
+                  ? STATUS_COLORS[s].badge
+                  : 'bg-surface border-border text-ink-muted hover:bg-primary-soft hover:text-ink'
+              }`}
             >
               {STATUS_LABELS[s]}
             </button>
@@ -162,12 +150,96 @@ const Applications: React.FC = () => {
         </div>
       </div>
 
-      {/* ── Table ── */}
-      <div className="metric-card !p-0 overflow-hidden" style={{ borderTop: '3px solid #8b5cf6' }}>
+      {/* ── Mobile Sticky-Note Cards (< md) ── */}
+      <div className="grid grid-cols-1 gap-4 md:hidden pt-1">
+        {loading ? (
+          Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="animate-shimmer h-36 rounded-xl border border-border" />
+          ))
+        ) : filtered.length === 0 ? (
+          <div className="surface-card text-center py-12 px-4 text-ink-muted text-sm">
+            {searchQuery || statusFilter
+              ? 'No applications match your filters.'
+              : 'No applications yet. Click "Add Application" to get started!'}
+          </div>
+        ) : (
+          filtered.map((app, idx) => (
+            <StickyCard key={app.id} index={idx} tape tilt={false} className="p-4 pt-5 space-y-3">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="text-sm font-bold text-ink truncate">{app.companyName}</p>
+                  <p className="text-xs text-ink-muted truncate mt-0.5">{app.role}</p>
+                </div>
+                <StatusBadge
+                  label={STATUS_LABELS[app.status]}
+                  badgeClassName={STATUS_COLORS[app.status].badge}
+                  dotColor={STATUS_COLORS[app.status].dot}
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-2 text-xs text-ink-muted pt-1 border-t border-border/70">
+                <div>
+                  <span className="block text-[11px] font-medium opacity-80">Applied</span>
+                  <span className="text-ink font-medium">{app.applicationDate}</span>
+                </div>
+                <div>
+                  <span className="block text-[11px] font-medium opacity-80">Next Action</span>
+                  <span className={app.nextActionDate ? 'text-status-interview-text font-semibold' : 'text-ink-muted'}>
+                    {app.nextActionDate ?? '—'}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between pt-1">
+                <span className="text-xs text-ink-muted">{app.source ?? 'Direct'}</span>
+                <div className="flex items-center gap-1">
+                  {app.jobUrl && (
+                    <a
+                      href={app.jobUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="p-1.5 rounded-lg bg-surface/80 text-ink-muted hover:text-primary border border-border transition-colors"
+                      title="Open job posting"
+                      aria-label={`Open job posting for ${app.companyName}`}
+                    >
+                      <ArrowTopRightOnSquareIcon className="w-4 h-4" />
+                    </a>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => openEdit(app)}
+                    className="p-1.5 rounded-lg bg-surface/80 text-ink-muted hover:text-primary border border-border transition-colors cursor-pointer"
+                    title="Edit"
+                    aria-label={`Edit ${app.companyName}`}
+                  >
+                    <PencilSquareIcon className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(app.id)}
+                    className={`p-1.5 rounded-lg border transition-colors text-xs font-semibold cursor-pointer ${
+                      deletingId === app.id
+                        ? 'bg-status-rejected-bg text-status-rejected-text border-status-rejected-border px-2'
+                        : 'bg-surface/80 text-ink-muted border-border hover:text-status-rejected-text hover:bg-status-rejected-bg'
+                    }`}
+                    title={deletingId === app.id ? 'Click again to confirm' : 'Delete'}
+                    aria-label={`Delete ${app.companyName}`}
+                  >
+                    {deletingId === app.id ? 'Confirm?' : <TrashIcon className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+            </StickyCard>
+          ))
+        )}
+      </div>
+
+      {/* ── Desktop Table (md+) — Straight & easy to read with pastel header ── */}
+      <div className="hidden md:block surface-card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-zinc-100 dark:border-zinc-800">
+            <thead className="bg-primary-soft border-b border-border">
+              <tr>
                 {[
                   { label: 'Company',  field: 'companyName' },
                   { label: 'Role',     field: 'role' },
@@ -175,11 +247,11 @@ const Applications: React.FC = () => {
                   { label: 'Source',   field: 'source' },
                   { label: 'Applied',  field: 'applicationDate' },
                   { label: 'Next',     field: 'nextActionDate' },
-                ].map(col => (
+                ].map((col) => (
                   <th
                     key={col.field}
                     onClick={() => handleSort(col.field)}
-                    className="text-left px-4 py-3 text-xs font-semibold text-zinc-500 dark:text-zinc-400 cursor-pointer hover:text-zinc-900 dark:hover:text-zinc-100 select-none whitespace-nowrap"
+                    className="text-left px-4 py-3 text-xs font-semibold text-ink cursor-pointer hover:text-primary select-none whitespace-nowrap"
                   >
                     <span className="inline-flex items-center gap-1.5">
                       {col.label}
@@ -187,16 +259,15 @@ const Applications: React.FC = () => {
                     </span>
                   </th>
                 ))}
-                <th className="text-right px-4 py-3 text-xs font-semibold text-zinc-500 dark:text-zinc-400">
+                <th className="text-right px-4 py-3 text-xs font-semibold text-ink">
                   Actions
                 </th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
-                // Skeleton rows
                 Array.from({ length: 5 }).map((_, i) => (
-                  <tr key={i} className="border-b border-zinc-50 dark:border-zinc-800/50">
+                  <tr key={i} className="border-b border-border/60">
                     {Array.from({ length: 7 }).map((__, j) => (
                       <td key={j} className="px-4 py-3">
                         <div className="animate-shimmer h-4 rounded-md w-full" />
@@ -206,7 +277,7 @@ const Applications: React.FC = () => {
                 ))
               ) : filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="text-center py-16 text-zinc-400 text-sm">
+                  <td colSpan={7} className="text-center py-16 text-ink-muted text-sm">
                     {searchQuery || statusFilter
                       ? 'No applications match your filters.'
                       : 'No applications yet. Click "Add Application" to get started!'}
@@ -221,86 +292,77 @@ const Applications: React.FC = () => {
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}
                       transition={{ delay: i * 0.02 }}
-                      className="border-b border-zinc-50 dark:border-zinc-800/50 hover:bg-zinc-50/60 dark:hover:bg-zinc-800/30 group"
+                      className="border-b border-border/60 last:border-b-0 hover:bg-primary-soft/50 transition-colors group"
                     >
-                      {/* Company */}
                       <td className="px-4 py-3">
-                        <span className="font-semibold text-zinc-900 dark:text-zinc-100">
-                          {app.companyName}
-                        </span>
+                        <span className="font-semibold text-ink">{app.companyName}</span>
                       </td>
 
-                      {/* Role */}
-                      <td className="px-4 py-3 text-zinc-600 dark:text-zinc-300 max-w-48 truncate">
+                      <td className="px-4 py-3 text-ink-muted max-w-48 truncate">
                         {app.role}
                       </td>
 
-                      {/* Status badge */}
                       <td className="px-4 py-3">
-                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${STATUS_COLORS[app.status].badge}`}>
-                          <span
-                            className="w-1.5 h-1.5 rounded-full"
-                            style={{ backgroundColor: STATUS_COLORS[app.status].dot }}
-                          />
-                          {STATUS_LABELS[app.status]}
-                        </span>
+                        <StatusBadge
+                          label={STATUS_LABELS[app.status]}
+                          badgeClassName={STATUS_COLORS[app.status].badge}
+                          dotColor={STATUS_COLORS[app.status].dot}
+                        />
                       </td>
 
-                      {/* Source */}
-                      <td className="px-4 py-3 text-zinc-500 dark:text-zinc-400 text-xs">
+                      <td className="px-4 py-3 text-ink-muted text-xs">
                         {app.source ?? '—'}
                       </td>
 
-                      {/* Application Date */}
-                      <td className="px-4 py-3 text-zinc-500 dark:text-zinc-400 text-xs whitespace-nowrap">
+                      <td className="px-4 py-3 text-ink-muted text-xs whitespace-nowrap tabular-nums">
                         {app.applicationDate}
                       </td>
 
-                      {/* Next Action Date */}
-                      <td className="px-4 py-3 text-xs whitespace-nowrap">
-                        {app.nextActionDate
-                          ? <span className="text-amber-600 dark:text-amber-400 font-medium">{app.nextActionDate}</span>
-                          : <span className="text-zinc-400">—</span>
-                        }
+                      <td className="px-4 py-3 text-xs whitespace-nowrap tabular-nums">
+                        {app.nextActionDate ? (
+                          <span className="text-status-interview-text bg-status-interview-bg border border-status-interview-border px-2 py-0.5 rounded-full font-semibold">
+                            {app.nextActionDate}
+                          </span>
+                        ) : (
+                          <span className="text-ink-muted">—</span>
+                        )}
                       </td>
 
-                      {/* Actions */}
                       <td className="px-4 py-3">
-                        <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                          {/* Open URL */}
+                        <div className="flex items-center justify-end gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
                           {app.jobUrl && (
                             <a
                               href={app.jobUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="p-1.5 rounded-lg text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-brand-600 transition"
+                              className="p-1.5 rounded-lg text-ink-muted hover:bg-primary-soft hover:text-primary transition-colors"
                               title="Open job posting"
+                              aria-label={`Open job posting for ${app.companyName}`}
                             >
                               <ArrowTopRightOnSquareIcon className="w-4 h-4" />
                             </a>
                           )}
-                          {/* Edit */}
                           <button
+                            type="button"
                             onClick={() => openEdit(app)}
-                            className="p-1.5 rounded-lg text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-brand-600 transition"
+                            className="p-1.5 rounded-lg text-ink-muted hover:bg-primary-soft hover:text-primary transition-colors cursor-pointer"
                             title="Edit"
+                            aria-label={`Edit ${app.companyName}`}
                           >
                             <PencilSquareIcon className="w-4 h-4" />
                           </button>
-                          {/* Delete (two-click confirmation) */}
                           <button
+                            type="button"
                             onClick={() => handleDelete(app.id)}
-                            className={`p-1.5 rounded-lg transition text-xs font-medium
-                              ${deletingId === app.id
-                                ? 'bg-red-500 text-white px-2'
-                                : 'text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-red-500'
-                              }`}
+                            className={`p-1.5 rounded-lg transition-colors text-xs font-semibold cursor-pointer ${
+                              deletingId === app.id
+                                ? 'bg-status-rejected-bg text-status-rejected-text border border-status-rejected-border px-2'
+                                : 'text-ink-muted hover:bg-status-rejected-bg hover:text-status-rejected-text'
+                            }`}
                             title={deletingId === app.id ? 'Click again to confirm' : 'Delete'}
+                            aria-label={`Delete ${app.companyName}`}
                           >
-                            {deletingId === app.id
-                              ? 'Confirm?'
-                              : <TrashIcon className="w-4 h-4" />
-                            }
+                            {deletingId === app.id ? 'Confirm?' : <TrashIcon className="w-4 h-4" />}
                           </button>
                         </div>
                       </td>
@@ -311,45 +373,50 @@ const Applications: React.FC = () => {
             </tbody>
           </table>
         </div>
-
-        {/* ── Pagination ── */}
-        {totalPages > 1 && (
-          <div className="flex items-center justify-between px-4 py-3 border-t border-zinc-100 dark:border-zinc-800">
-            <p className="text-xs text-zinc-400">
-              Page {page + 1} of {totalPages} · {totalElements} total
-            </p>
-            <div className="flex items-center gap-1">
-              <button
-                onClick={() => setPage(p => Math.max(0, p - 1))}
-                disabled={page === 0}
-                className="p-1.5 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition"
-              >
-                <ChevronLeftIcon className="w-4 h-4" />
-              </button>
-              {Array.from({ length: Math.min(totalPages, 5) }).map((_, i) => (
-                <button
-                  key={i}
-                  onClick={() => setPage(i)}
-                  className={`w-7 h-7 text-xs rounded-lg transition font-medium
-                    ${page === i
-                      ? 'bg-brand-600 text-white'
-                      : 'text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800'
-                    }`}
-                >
-                  {i + 1}
-                </button>
-              ))}
-              <button
-                onClick={() => setPage(p => Math.min(totalPages - 1, p + 1))}
-                disabled={page === totalPages - 1}
-                className="p-1.5 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition"
-              >
-                <ChevronRightIcon className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-        )}
       </div>
+
+      {/* ── Pagination ── */}
+      {totalPages > 1 && (
+        <div className="surface-card flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+          <p className="text-xs text-ink-muted">
+            Page {page + 1} of {totalPages} · {totalElements} total
+          </p>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => setPage((p) => Math.max(0, p - 1))}
+              disabled={page === 0}
+              aria-label="Previous page"
+              className="p-1.5 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed text-ink-muted hover:bg-primary-soft hover:text-primary transition-colors cursor-pointer"
+            >
+              <ChevronLeftIcon className="w-4 h-4" />
+            </button>
+            {Array.from({ length: Math.min(totalPages, 5) }).map((_, i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={() => setPage(i)}
+                className={`w-7 h-7 text-xs rounded-lg transition-colors font-semibold cursor-pointer ${
+                  page === i
+                    ? 'bg-primary text-white'
+                    : 'text-ink-muted hover:bg-primary-soft hover:text-primary'
+                }`}
+              >
+                {i + 1}
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
+              disabled={page === totalPages - 1}
+              aria-label="Next page"
+              className="p-1.5 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed text-ink-muted hover:bg-primary-soft hover:text-primary transition-colors cursor-pointer"
+            >
+              <ChevronRightIcon className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* ── Create/Edit Modal ── */}
       <ApplicationModal

@@ -11,27 +11,50 @@ const AuthLayout: React.FC = () => {
   }
 
   return (
-    <div className="relative flex min-h-screen flex-col justify-center overflow-hidden bg-zinc-50 dark:bg-zinc-950 px-6 py-12 transition-colors duration-300">
-      {/* Background ambient light effects */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-brand-100/20 via-transparent to-transparent dark:from-brand-950/20 pointer-events-none" />
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:14px_24px] pointer-events-none" />
+    <div className="relative flex min-h-screen flex-col justify-center overflow-hidden paper-canvas px-4 sm:px-6 py-10 sm:py-12">
+      {/* Decorative pastel sticky-note corners (hidden on very small screens) */}
+      <div
+        aria-hidden="true"
+        className="hidden sm:block pointer-events-none absolute -top-6 -left-6 w-36 h-36 rounded-2xl bg-note-pink border border-border rotate-[-8deg] opacity-70"
+      />
+      <div
+        aria-hidden="true"
+        className="hidden sm:block pointer-events-none absolute -bottom-8 -right-4 w-44 h-44 rounded-2xl bg-note-lilac border border-border rotate-[7deg] opacity-70"
+      />
+      <div
+        aria-hidden="true"
+        className="hidden lg:block pointer-events-none absolute top-24 right-16 w-24 h-24 rounded-xl bg-note-peach-rose border border-border rotate-[4deg] opacity-80"
+      />
 
-      <div className="relative mx-auto w-full max-w-[420px]">
+      <div className="relative mx-auto w-full max-w-[430px]">
         {/* Branding header */}
-        <div className="flex flex-col items-center mb-8">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 font-bold text-xl shadow-premium dark:shadow-dark-premium">
-            🧭
+        <div className="flex flex-col items-center mb-7">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-white shadow-sm">
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+            </svg>
           </div>
-          <h1 className="mt-4 text-xl font-semibold tracking-tight text-zinc-900 dark:text-white">
+          <h1 className="mt-3 text-2xl font-bold tracking-tight text-ink">
             Placement Compass
           </h1>
-          <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-            Track Every Application. Never Miss an Opportunity.
+          <p className="mt-0.5 font-hand text-xl text-primary text-center">
+            Track every application. Never miss a note.
           </p>
         </div>
 
-        {/* Central visual card hosting the form */}
-        <div className="glass-panel rounded-2xl shadow-premium dark:shadow-dark-premium px-8 py-10 transition-all duration-300">
+        {/* Straight, readable form card */}
+        <div className="surface-card px-6 sm:px-8 py-8 sm:py-9 relative">
           <Outlet />
         </div>
       </div>

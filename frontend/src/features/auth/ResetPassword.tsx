@@ -5,6 +5,9 @@ import * as z from 'zod';
 import { Link, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { motion } from 'framer-motion';
+import Button from '../../components/ui/Button';
+import Input from '../../components/ui/Input';
+import { supabase } from '../../lib/supabase';
 
 const resetPasswordSchema = z
   .object({
@@ -34,12 +37,11 @@ const ResetPassword: React.FC = () => {
   const onSubmit = async (data: ResetFormValues) => {
     setIsSubmitting(true);
     try {
-      // Future Integration: Send new password to backend with reset token from URL
-      console.log('Resetting password to:', data.password);
-      await new Promise((resolve) => setTimeout(resolve, 1000)); // mock request delay
+      const { error } = await supabase.auth.updateUser({ password: data.password });
+      if (error) throw error;
       toast.success('Password reset successful! Please log in.');
       navigate('/login');
-    } catch (err: any) {
+    } catch {
       toast.error('Failed to reset password. Please request a new recovery link.');
     } finally {
       setIsSubmitting(false);
@@ -48,86 +50,47 @@ const ResetPassword: React.FC = () => {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 15 }}
+      initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -15 }}
-      transition={{ duration: 0.3 }}
+      exit={{ opacity: 0, y: -12 }}
+      transition={{ duration: 0.25 }}
     >
       <div className="text-center mb-6">
-        <h2 className="text-lg font-medium text-zinc-900 dark:text-white">Reset Password</h2>
-        <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+        <h2 className="text-lg font-bold text-ink">Reset Password</h2>
+        <p className="text-xs text-ink-muted mt-1">
           Create a new strong password for your account
         </p>
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-        {/* New Password Input */}
-        <div>
-          <label
-            htmlFor="password"
-            className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5"
-          >
-            New Password
-          </label>
-          <input
-            id="password"
-            type="password"
-            placeholder="••••••••"
-            {...register('password')}
-            className={`w-full px-3 py-2 text-sm rounded-lg bg-zinc-50 dark:bg-zinc-900 border ${
-              errors.password
-                ? 'border-red-500 focus:ring-red-500/20'
-                : 'border-zinc-200 dark:border-zinc-800 focus:ring-brand-500/20'
-            } text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:border-brand-500 transition duration-150`}
-          />
-          {errors.password && (
-            <p className="mt-1.5 text-xs text-red-500 font-medium">{errors.password.message}</p>
-          )}
-        </div>
+        <Input
+          id="password"
+          type="password"
+          label="New Password"
+          placeholder="••••••••"
+          error={errors.password?.message}
+          {...register('password')}
+        />
 
-        {/* Confirm Password Input */}
-        <div>
-          <label
-            htmlFor="confirmPassword"
-            className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5"
-          >
-            Confirm New Password
-          </label>
-          <input
-            id="confirmPassword"
-            type="password"
-            placeholder="••••••••"
-            {...register('confirmPassword')}
-            className={`w-full px-3 py-2 text-sm rounded-lg bg-zinc-50 dark:bg-zinc-900 border ${
-              errors.confirmPassword
-                ? 'border-red-500 focus:ring-red-500/20'
-                : 'border-zinc-200 dark:border-zinc-800 focus:ring-brand-500/20'
-            } text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:border-brand-500 transition duration-150`}
-          />
-          {errors.confirmPassword && (
-            <p className="mt-1.5 text-xs text-red-500 font-medium">{errors.confirmPassword.message}</p>
-          )}
-        </div>
+        <Input
+          id="confirmPassword"
+          type="password"
+          label="Confirm New Password"
+          placeholder="••••••••"
+          error={errors.confirmPassword?.message}
+          {...register('confirmPassword')}
+        />
 
-        {/* Submit Button */}
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="w-full flex justify-center items-center py-2 px-4 rounded-lg bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-100 text-white dark:text-zinc-900 font-medium text-sm transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-500 disabled:opacity-50 disabled:cursor-not-allowed shadow-premium dark:shadow-dark-premium"
-        >
-          {isSubmitting ? (
-            <div className="h-4 w-4 border-2 border-current border-t-transparent rounded-full animate-spin"></div>
-          ) : (
-            'Reset Password'
-          )}
-        </button>
+        <Button type="submit" loading={isSubmitting} fullWidth>
+          Reset Password
+        </Button>
       </form>
 
-      <div className="mt-6 text-center text-xs text-zinc-500 dark:text-zinc-400">
+      <div className="mt-6 text-center text-xs text-ink-muted">
         Back to{' '}
         <Link
           to="/login"
-          className="font-medium text-brand-500 hover:text-brand-600 transition"
+          className="font-semibold text-primary hover:text-primary-hover transition-colors"
         >
           Sign in
         </Link>

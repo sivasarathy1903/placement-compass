@@ -22,7 +22,7 @@ export interface InterviewRound {
   roundNumber: number;
   type: InterviewRoundType;
   outcome: InterviewRoundOutcome;
-  scheduledAt?: string;        // ISO datetime from backend
+  scheduledAt?: string;
   durationMinutes?: number;
   interviewer?: string;
   platform?: string;
@@ -57,44 +57,40 @@ export const ROUND_TYPE_LABELS: Record<InterviewRoundType, string> = {
 };
 
 export const ROUND_TYPE_COLORS: Record<InterviewRoundType, string> = {
-  RESUME_SHORTLIST:  'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300',
-  ONLINE_ASSESSMENT: 'bg-cyan-50 text-cyan-700 dark:bg-cyan-950 dark:text-cyan-300',
-  APTITUDE_TEST:     'bg-violet-50 text-violet-700 dark:bg-violet-950 dark:text-violet-300',
-  GROUP_DISCUSSION:  'bg-orange-50 text-orange-700 dark:bg-orange-950 dark:text-orange-300',
-  TECHNICAL:         'bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300',
-  SYSTEM_DESIGN:     'bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300',
-  MANAGERIAL:        'bg-rose-50 text-rose-700 dark:bg-rose-950 dark:text-rose-300',
-  HR:                'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300',
-  OTHER:             'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300',
+  RESUME_SHORTLIST:  'bg-status-withdrawn-bg text-status-withdrawn-text border-status-withdrawn-border',
+  ONLINE_ASSESSMENT: 'bg-status-oa-bg text-status-oa-text border-status-oa-border',
+  APTITUDE_TEST:     'bg-status-applied-bg text-status-applied-text border-status-applied-border',
+  GROUP_DISCUSSION:  'bg-round-gd-bg text-round-gd-text border-border',
+  TECHNICAL:         'bg-note-pink text-primary border-border',
+  SYSTEM_DESIGN:     'bg-round-sd-bg text-round-sd-text border-border',
+  MANAGERIAL:        'bg-round-mgr-bg text-round-mgr-text border-border',
+  HR:                'bg-status-offer-bg text-status-offer-text border-status-offer-border',
+  OTHER:             'bg-status-withdrawn-bg text-status-withdrawn-text border-status-withdrawn-border',
 };
 
 export const OUTCOME_CONFIG: Record<
   InterviewRoundOutcome,
-  { label: string; badge: string; dot: string; glow: string }
+  { label: string; badge: string; dot: string }
 > = {
   PENDING: {
     label: 'Pending',
-    badge: 'bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300',
-    dot:   '#f59e0b',
-    glow:  'shadow-amber-400/20',
+    badge: 'bg-status-interview-bg text-status-interview-text border-status-interview-border',
+    dot:   'var(--color-status-interview-dot)',
   },
   PASSED: {
     label: 'Passed',
-    badge: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300',
-    dot:   '#10b981',
-    glow:  'shadow-emerald-400/20',
+    badge: 'bg-status-offer-bg text-status-offer-text border-status-offer-border',
+    dot:   'var(--color-status-offer-dot)',
   },
   FAILED: {
     label: 'Failed',
-    badge: 'bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300',
-    dot:   '#f43f5e',
-    glow:  'shadow-red-400/20',
+    badge: 'bg-status-rejected-bg text-status-rejected-text border-status-rejected-border',
+    dot:   'var(--color-status-rejected-dot)',
   },
   ON_HOLD: {
     label: 'On Hold',
-    badge: 'bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300',
-    dot:   '#3b82f6',
-    glow:  'shadow-blue-400/20',
+    badge: 'bg-status-oa-bg text-status-oa-text border-status-oa-border',
+    dot:   'var(--color-status-oa-dot)',
   },
 };
 

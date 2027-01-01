@@ -4,27 +4,34 @@ import dayGridPlugin from '@fullcalendar/daygrid';
 import timeGridPlugin from '@fullcalendar/timegrid';
 import interactionPlugin from '@fullcalendar/interaction';
 import type { EventSourceInput } from '@fullcalendar/core';
-import { 
-  BriefcaseIcon, 
-  CalendarDaysIcon, 
-  ClockIcon 
+import {
+  BriefcaseIcon,
+  CalendarDaysIcon,
+  ClockIcon,
 } from '@heroicons/react/24/outline';
 import { applicationService } from '../applications/applicationService';
 import type { Application } from '../applications/applicationService';
-import { STATUS_COLORS } from '../applications/types';
 import './calendar.css';
 
-// Map interview types to basic hex colors for the calendar
-const ROUND_COLORS: Record<string, string> = {
-  RESUME_SHORTLIST:  '#71717a', // zinc-500
-  ONLINE_ASSESSMENT: '#06b6d4', // cyan-500
-  APTITUDE_TEST:     '#8b5cf6', // violet-500
-  GROUP_DISCUSSION:  '#f97316', // orange-500
-  TECHNICAL:         '#4f46e5', // brand-600
-  SYSTEM_DESIGN:     '#6366f1', // indigo-500
-  MANAGERIAL:        '#f43f5e', // rose-500
-  HR:                '#10b981', // emerald-500
-  OTHER:             '#71717a', // zinc-500
+const STATUS_EVENT_STYLES: Record<string, { bg: string; text: string }> = {
+  APPLIED:   { bg: 'var(--color-status-applied-bg)',   text: 'var(--color-status-applied-text)' },
+  OA:        { bg: 'var(--color-status-oa-bg)',        text: 'var(--color-status-oa-text)' },
+  INTERVIEW: { bg: 'var(--color-status-interview-bg)', text: 'var(--color-status-interview-text)' },
+  OFFER:     { bg: 'var(--color-status-offer-bg)',     text: 'var(--color-status-offer-text)' },
+  REJECTED:  { bg: 'var(--color-status-rejected-bg)',  text: 'var(--color-status-rejected-text)' },
+  WITHDRAWN: { bg: 'var(--color-status-withdrawn-bg)', text: 'var(--color-status-withdrawn-text)' },
+};
+
+const ROUND_EVENT_STYLES: Record<string, { bg: string; text: string }> = {
+  RESUME_SHORTLIST:  { bg: 'var(--color-status-withdrawn-bg)', text: 'var(--color-status-withdrawn-text)' },
+  ONLINE_ASSESSMENT: { bg: 'var(--color-status-oa-bg)',        text: 'var(--color-status-oa-text)' },
+  APTITUDE_TEST:     { bg: 'var(--color-status-applied-bg)',   text: 'var(--color-status-applied-text)' },
+  GROUP_DISCUSSION:  { bg: 'var(--color-round-gd-bg)',         text: 'var(--color-round-gd-text)' },
+  TECHNICAL:         { bg: 'var(--color-note-pink)',           text: 'var(--color-ink)' },
+  SYSTEM_DESIGN:     { bg: 'var(--color-round-sd-bg)',         text: 'var(--color-round-sd-text)' },
+  MANAGERIAL:        { bg: 'var(--color-round-mgr-bg)',        text: 'var(--color-round-mgr-text)' },
+  HR:                { bg: 'var(--color-status-offer-bg)',     text: 'var(--color-status-offer-text)' },
+  OTHER:             { bg: 'var(--color-status-withdrawn-bg)', text: 'var(--color-status-withdrawn-text)' },
 };
 
 const CalendarView: React.FC = () => {
@@ -48,31 +55,31 @@ const CalendarView: React.FC = () => {
   const events = useMemo<EventSourceInput>(() => {
     const mappedEvents: any[] = [];
 
-    applications.forEach(app => {
-      // 1. Add Application Deadline / Next Action (All Day)
+    applications.forEach((app) => {
       if (app.nextActionDate) {
+        const style = STATUS_EVENT_STYLES[app.status] ?? STATUS_EVENT_STYLES.WITHDRAWN;
         mappedEvents.push({
           id: `app-${app.id}`,
           title: `Deadline: ${app.companyName}`,
           date: app.nextActionDate,
           allDay: true,
-          backgroundColor: STATUS_COLORS[app.status]?.dot || '#a1a1aa', // Fallback color
+          backgroundColor: style.bg,
+          textColor: style.text,
           extendedProps: {
             type: 'deadline',
             company: app.companyName,
             role: app.role,
-            status: app.status
-          }
+            status: app.status,
+          },
         });
       }
 
-      // 2. Add Interview Rounds (Timed)
       if (app.rounds && app.rounds.length > 0) {
-        app.rounds.forEach(round => {
+        app.rounds.forEach((round) => {
           if (round.scheduledAt) {
-            // End time defaults to +1 hour if duration is not provided
             const startDate = new Date(round.scheduledAt);
             const endDate = new Date(startDate.getTime() + (round.durationMinutes || 60) * 60000);
+            const style = ROUND_EVENT_STYLES[round.type] ?? ROUND_EVENT_STYLES.OTHER;
 
             mappedEvents.push({
               id: `round-${round.roundId}`,
@@ -80,14 +87,15 @@ const CalendarView: React.FC = () => {
               start: startDate.toISOString(),
               end: endDate.toISOString(),
               allDay: false,
-              backgroundColor: ROUND_COLORS[round.type] || '#71717a',
+              backgroundColor: style.bg,
+              textColor: style.text,
               extendedProps: {
                 type: 'interview',
                 company: app.companyName,
                 roundType: round.type,
                 interviewer: round.interviewer,
-                platform: round.platform
-              }
+                platform: round.platform,
+              },
             });
           }
         });
@@ -97,22 +105,27 @@ const CalendarView: React.FC = () => {
     return mappedEvents;
   }, [applications]);
 
-  // Custom Event Render
   const renderEventContent = (eventInfo: any) => {
     const { extendedProps } = eventInfo.event;
-    
+
     if (extendedProps.type === 'deadline') {
       return (
-        <div className="flex items-center gap-1 overflow-hidden px-1 py-0.5 text-[10px] sm:text-xs text-white" title={`${extendedProps.company} - ${extendedProps.role} (${extendedProps.status})`}>
+        <div
+          className="flex items-center gap-1 overflow-hidden px-1 py-0.5 text-[10px] sm:text-xs"
+          title={`${extendedProps.company} - ${extendedProps.role} (${extendedProps.status})`}
+        >
           <BriefcaseIcon className="w-3 h-3 shrink-0" />
           <span className="font-semibold truncate">{extendedProps.company}</span>
         </div>
       );
     }
-    
+
     if (extendedProps.type === 'interview') {
       return (
-        <div className="flex flex-col gap-0.5 p-1 overflow-hidden text-[10px] sm:text-xs text-white leading-tight" title={`${extendedProps.company} - ${extendedProps.roundType}\nPlatform: ${extendedProps.platform || 'N/A'}\nInterviewer: ${extendedProps.interviewer || 'N/A'}`}>
+        <div
+          className="flex flex-col gap-0.5 p-1 overflow-hidden text-[10px] sm:text-xs leading-tight"
+          title={`${extendedProps.company} - ${extendedProps.roundType}\nPlatform: ${extendedProps.platform || 'N/A'}\nInterviewer: ${extendedProps.interviewer || 'N/A'}`}
+        >
           <div className="flex items-center gap-1 font-semibold truncate">
             <CalendarDaysIcon className="w-3 h-3 shrink-0" />
             <span className="truncate">{extendedProps.company}</span>
@@ -124,46 +137,47 @@ const CalendarView: React.FC = () => {
         </div>
       );
     }
-    
+
     return <>{eventInfo.event.title}</>;
   };
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50 dark:bg-zinc-950 overflow-hidden">
+    <div className="flex flex-col h-full min-h-[75vh] space-y-5">
       {/* Header */}
-      <header className="px-8 py-6 border-b border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shrink-0">
-        <h1 className="text-2xl font-bold text-zinc-900 dark:text-white">Calendar</h1>
-        <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
+      <div>
+        <span className="font-hand text-xl text-primary leading-none">dates & rounds</span>
+        <h1 className="text-xl sm:text-2xl font-bold text-ink">Calendar</h1>
+        <p className="text-sm text-ink-muted mt-0.5">
           Track upcoming application deadlines and scheduled interviews.
         </p>
-      </header>
+      </div>
 
-      {/* Main Content */}
-      <main className="flex-1 overflow-hidden p-6 sm:p-8">
-        <div className="h-full max-w-7xl mx-auto bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-sm p-4 sm:p-6 overflow-hidden">
-          {loading ? (
-            <div className="w-full h-full flex items-center justify-center">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-600"></div>
-            </div>
-          ) : (
+      {/* Straight, readable calendar surface */}
+      <div className="flex-1 surface-card p-3 sm:p-6 overflow-x-auto">
+        {loading ? (
+          <div className="w-full h-96 flex items-center justify-center">
+            <div className="animate-spin rounded-full h-10 w-10 border-2 border-primary border-t-transparent" />
+          </div>
+        ) : (
+          <div className="min-w-[320px] h-full">
             <FullCalendar
               plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
               initialView="dayGridMonth"
               headerToolbar={{
                 left: 'prev,next today',
                 center: 'title',
-                right: 'dayGridMonth,timeGridWeek,timeGridDay'
+                right: 'dayGridMonth,timeGridWeek,timeGridDay',
               }}
               events={events}
               eventContent={renderEventContent}
-              height="100%"
+              height="auto"
               dayMaxEvents={3}
               eventDisplay="block"
               nowIndicator={true}
             />
-          )}
-        </div>
-      </main>
+          </div>
+        )}
+      </div>
     </div>
   );
 };

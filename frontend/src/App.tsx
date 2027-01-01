@@ -14,22 +14,23 @@ const App: React.FC = () => {
           toastOptions={{
             duration: 4000,
             style: {
-              background: '#18181b', // Zinc-900 matching default dark mode
-              color: '#fff',
+              background: 'var(--color-surface)',
+              color: 'var(--color-ink)',
               fontSize: '14px',
-              borderRadius: '8px',
-              border: '1px solid rgba(255, 255, 255, 0.05)',
+              borderRadius: '12px',
+              border: '1px solid var(--color-border)',
+              boxShadow: 'var(--shadow-note)',
             },
             success: {
               iconTheme: {
-                primary: '#10b981', // Emerald success icon
-                secondary: '#fff',
+                primary: 'var(--color-status-offer-dot)',
+                secondary: 'var(--color-surface)',
               },
             },
             error: {
               iconTheme: {
-                primary: '#ef4444', // Red warning icon
-                secondary: '#fff',
+                primary: 'var(--color-status-rejected-dot)',
+                secondary: 'var(--color-surface)',
               },
             },
           }}

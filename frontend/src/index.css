@@ -1,96 +1,211 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
 @import "tailwindcss";
 
 @theme {
+  /* ── Typography ── */
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  
-  /* Modern SaaS colors */
-  --color-brand-50: #f5f3ff;
-  --color-brand-100: #ede9fe;
-  --color-brand-200: #ddd6fe;
-  --color-brand-300: #c4b5fd;
-  --color-brand-400: #a78bfa;
-  --color-brand-500: #8b5cf6;
-  --color-brand-600: #7c3aed;
-  --color-brand-700: #6d28d9;
-  --color-brand-800: #5b21b6;
-  --color-brand-900: #4c1d95;
-  --color-brand-950: #2e1065;
+  --font-hand: 'Caveat', 'Segoe Print', cursive;
 
-  /* Shadows */
-  --shadow-premium: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.05), 0 0 0 1px rgba(0, 0, 0, 0.02);
-  --shadow-premium-hover: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05), 0 0 0 1px rgba(0, 0, 0, 0.03);
-  --shadow-dark-premium: 0 1px 3px 0 rgba(0, 0, 0, 0.3), 0 1px 2px -1px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.03);
-  --shadow-dark-premium-hover: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -2px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.05);
+  /* ── Core Theme Tokens ── */
+  --color-canvas: #FFF7FB;
+  --color-surface: #FFFFFF;
+  --color-ink: #3B1F33;
+  --color-ink-muted: #6F4E64;
+  --color-border: #F3D1E6;
+
+  /* ── Primary Magenta ── */
+  --color-primary: #B0177A;
+  --color-primary-hover: #8F1163;
+  --color-primary-soft: #FFEAF6;
+  --color-primary-ring: rgba(176, 23, 122, 0.35);
+
+  /* ── Sticky-Note Pastels ── */
+  --color-note-pink: #FFD6EF;
+  --color-note-blush: #FFC7E3;
+  --color-note-lavender-pink: #F6D5F7;
+  --color-note-peach-rose: #FFE3EC;
+  --color-note-lilac: #EBDDFB;
+  --color-note-white: #FFFFFF;
+
+  /* ── Distinct Accessible Status Tokens (pastel fill + dark text + dot/chart accent) ── */
+  --color-status-applied-bg: #EBDDFB;
+  --color-status-applied-border: #C9A9F5;
+  --color-status-applied-text: #3B1668;
+  --color-status-applied-dot: #7E3AF2;
+
+  --color-status-oa-bg: #D7F2FF;
+  --color-status-oa-border: #94D8F8;
+  --color-status-oa-text: #0C4A6E;
+  --color-status-oa-dot: #0284C7;
+
+  --color-status-interview-bg: #FFF0C2;
+  --color-status-interview-border: #F5CF6B;
+  --color-status-interview-text: #6B3F00;
+  --color-status-interview-dot: #B45309;
+
+  --color-status-offer-bg: #D4F7E6;
+  --color-status-offer-border: #82DFB3;
+  --color-status-offer-text: #0B4F32;
+  --color-status-offer-dot: #059669;
+
+  --color-status-rejected-bg: #FFD9E0;
+  --color-status-rejected-border: #F29BAE;
+  --color-status-rejected-text: #7F1027;
+  --color-status-rejected-dot: #BE123C;
+
+  --color-status-withdrawn-bg: #F3E7EE;
+  --color-status-withdrawn-border: #D9BECF;
+  --color-status-withdrawn-text: #4E3444;
+  --color-status-withdrawn-dot: #6F4E64;
+
+  /* ── Extra Round-Type Pastel Tokens ── */
+  --color-round-gd-bg: #FFE6D6;
+  --color-round-gd-text: #7A2E0E;
+  --color-round-gd-dot: #C2410C;
+
+  --color-round-sd-bg: #E0E7FF;
+  --color-round-sd-text: #1E3A8A;
+  --color-round-sd-dot: #3730A3;
+
+  --color-round-mgr-bg: #FFC7E3;
+  --color-round-mgr-text: #6E1044;
+  --color-round-mgr-dot: #B0177A;
+
+  /* ── Soft Magenta-Tinted Shadows ── */
+  --shadow-note: 0 4px 12px -4px rgba(59, 31, 51, 0.10), 0 2px 4px -2px rgba(176, 23, 122, 0.08);
+  --shadow-note-hover: 0 12px 24px -8px rgba(59, 31, 51, 0.16), 0 4px 8px -4px rgba(176, 23, 122, 0.14);
+  --shadow-card: 0 2px 8px -2px rgba(59, 31, 51, 0.06), 0 1px 2px -1px rgba(176, 23, 122, 0.05);
+  --shadow-modal: 0 20px 40px -12px rgba(59, 31, 51, 0.22);
+}
+
+:root {
+  color-scheme: light;
 }
 
 body {
   font-family: var(--font-sans);
-  background-color: var(--color-zinc-50);
-  color: var(--color-zinc-900);
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  transition-property: color, background-color;
-  transition-duration: 200ms;
 }
 
-.dark body {
-  background-color: var(--color-zinc-950);
-  color: var(--color-zinc-50);
+/* Keyboard focus visibility */
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
-/* Premium Custom Scrollbars */
+/* Decorative handwritten headings only */
+.font-hand {
+  font-family: var(--font-hand);
+}
+
+/* Subtle paper-dot canvas texture */
+.paper-canvas {
+  background-color: var(--color-canvas);
+  background-image: radial-gradient(rgba(176, 23, 122, 0.09) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Pastel Scrollbars */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: transparent;
+  background: var(--color-canvas);
 }
 
 ::-webkit-scrollbar-thumb {
-  background-color: var(--color-zinc-300);
+  background-color: var(--color-border);
   border-radius: 9999px;
-  transition: background-color 200ms;
-}
-
-.dark ::-webkit-scrollbar-thumb {
-  background-color: var(--color-zinc-700);
+  border: 2px solid var(--color-canvas);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background-color: var(--color-zinc-400);
+  background-color: var(--color-note-blush);
 }
 
-.dark ::-webkit-scrollbar-thumb:hover {
-  background-color: var(--color-zinc-600);
+/* Straight clean surface card (tables, charts, forms, modals, calendar) */
+.surface-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  box-shadow: var(--shadow-card);
 }
 
-/* Glassmorphism utility helpers */
-.glass-panel {
-  background-color: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(228, 228, 231, 0.5);
+/* Sticky-Note Base Style */
+.sticky-note {
+  position: relative;
+  border-radius: 0.75rem;
+  box-shadow: var(--shadow-note);
+  transition: transform 200ms ease, box-shadow 200ms ease;
 }
 
-.dark .glass-panel {
-  background-color: rgba(24, 24, 27, 0.7);
-  border: 1px solid rgba(39, 39, 42, 0.5);
+.sticky-note:hover {
+  box-shadow: var(--shadow-note-hover);
 }
 
-.glass-card {
-  background-color: rgba(255, 255, 255, 0.4);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(228, 228, 231, 0.3);
+/* Tape strip centered at the top of a sticky note */
+.sticky-tape {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-1.2deg);
+  width: 56px;
+  height: 16px;
+  border-radius: 2px;
+  background-color: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(243, 209, 230, 0.9);
+  box-shadow: 0 1px 2px rgba(59, 31, 51, 0.08);
+  pointer-events: none;
+  z-index: 2;
 }
 
-.dark .glass-card {
-  background-color: rgba(24, 24, 27, 0.4);
-  border: 1px solid rgba(39, 39, 42, 0.3);
+/* Desktop-only gentle tilt (<= 1deg), straightens on hover; no tilt on mobile */
+@media (min-width: 768px) {
+  .sticky-tilt-0 { transform: rotate(-0.9deg); }
+  .sticky-tilt-1 { transform: rotate(0.75deg); }
+  .sticky-tilt-2 { transform: rotate(-0.55deg); }
+  .sticky-tilt-3 { transform: rotate(0.85deg); }
+  .sticky-tilt-4 { transform: rotate(-0.7deg); }
+  .sticky-tilt-5 { transform: rotate(0.5deg); }
+
+  .sticky-tilt-0:hover,
+  .sticky-tilt-1:hover,
+  .sticky-tilt-2:hover,
+  .sticky-tilt-3:hover,
+  .sticky-tilt-4:hover,
+  .sticky-tilt-5:hover {
+    transform: rotate(0deg) translateY(-2px);
+  }
 }
 
-/* Base loading animations */
+/* Respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .sticky-tilt-0,
+  .sticky-tilt-1,
+  .sticky-tilt-2,
+  .sticky-tilt-3,
+  .sticky-tilt-4,
+  .sticky-tilt-5,
+  .sticky-note:hover {
+    transform: none !important;
+  }
+}
+
+/* Pastel Shimmer Loading Animation */
 @keyframes shimmer {
   0% {
     background-position: -200% 0;
@@ -101,79 +216,41 @@ body {
 }
 
 .animate-shimmer {
-  background: linear-gradient(90deg, #f4f4f5 25%, #e4e4e7 50%, #f4f4f5 75%);
+  background: linear-gradient(
+    90deg,
+    var(--color-primary-soft) 25%,
+    var(--color-note-pink) 50%,
+    var(--color-primary-soft) 75%
+  );
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite;
 }
 
-.dark .animate-shimmer {
-  background: linear-gradient(90deg, #18181b 25%, #27272a 50%, #18181b 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.5s infinite;
-}
-
-/* ─── Dashboard Layout ─────────────────────────────────────── */
-
-/* Sidebar */
+/* Sidebar Navigation Links */
 .sidebar-link {
   display: flex;
   align-items: center;
   gap: 0.75rem;
   padding: 0.625rem 0.875rem;
-  border-radius: 0.625rem;
+  border-radius: 0.75rem;
   font-size: 0.875rem;
   font-weight: 500;
-  color: var(--color-zinc-500);
-  transition: all 150ms ease;
+  color: var(--color-ink-muted);
+  transition: background-color 150ms ease, color 150ms ease;
   white-space: nowrap;
   overflow: hidden;
 }
 
 .sidebar-link:hover {
-  background-color: var(--color-zinc-100);
-  color: var(--color-zinc-900);
-}
-
-.dark .sidebar-link:hover {
-  background-color: var(--color-zinc-800);
-  color: var(--color-zinc-100);
+  background-color: var(--color-primary-soft);
+  color: var(--color-ink);
 }
 
 .sidebar-link.active {
-  background-color: var(--color-brand-50);
-  color: var(--color-brand-700);
+  background-color: var(--color-note-pink);
+  color: var(--color-primary);
   font-weight: 600;
-}
-
-.dark .sidebar-link.active {
-  background-color: rgba(139, 92, 246, 0.15);
-  color: var(--color-brand-400);
-}
-
-/* Metric card accent bar */
-.metric-card {
-  position: relative;
-  overflow: hidden;
-  border-radius: 1rem;
-  padding: 1.5rem;
-  background: rgba(255, 255, 255, 0.8);
-  border: 1px solid rgba(228, 228, 231, 0.5);
-  backdrop-filter: blur(8px);
-  transition: transform 200ms ease, box-shadow 200ms ease;
-}
-
-.dark .metric-card {
-  background: rgba(24, 24, 27, 0.7);
-  border: 1px solid rgba(39, 39, 42, 0.5);
-}
-
-.metric-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 25px -8px rgba(0, 0, 0, 0.12);
-}
-
-.dark .metric-card:hover {
-  box-shadow: 0 8px 25px -8px rgba(0, 0, 0, 0.5);
+  box-shadow: inset 0 0 0 1px var(--color-border);
 }
 
 /* Recharts override: transparent backgrounds */
@@ -181,4 +258,3 @@ body {
 .recharts-surface {
   background: transparent !important;
 }
-

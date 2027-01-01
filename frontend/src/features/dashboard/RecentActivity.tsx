@@ -4,14 +4,12 @@ import { useNavigate } from 'react-router-dom';
 import type { Application } from '../applications/applicationService';
 import { STATUS_COLORS, STATUS_LABELS } from '../applications/types';
 import type { ApplicationStatus } from '../applications/types';
+import StatusBadge from '../../components/ui/StatusBadge';
 
 interface RecentActivityProps {
   activities: Application[];
 }
 
-/**
- * Returns a relative time string like "2h ago", "3d ago", "just now".
- */
 function relativeTime(dateStr: string): string {
   const now = Date.now();
   const then = new Date(dateStr).getTime();
@@ -33,96 +31,101 @@ function relativeTime(dateStr: string): string {
   return `${months}mo ago`;
 }
 
-const LOGO_COLORS = ['#8b5cf6', '#06b6d4', '#f59e0b', '#f43f5e', '#10b981', '#3b82f6'];
+const AVATAR_CLASSES = [
+  'bg-note-pink text-ink border border-border',
+  'bg-note-lilac text-ink border border-border',
+  'bg-note-peach-rose text-ink border border-border',
+  'bg-note-lavender-pink text-ink border border-border',
+  'bg-note-blush text-ink border border-border',
+  'bg-primary text-white',
+];
 
 const RecentActivity: React.FC<RecentActivityProps> = ({ activities }) => {
   const navigate = useNavigate();
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 16 }}
+      initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, delay: 0.5, ease: 'easeOut' }}
-      className="metric-card col-span-3"
-      style={{ borderTop: '3px solid #06b6d4' }}
+      transition={{ duration: 0.35, delay: 0.4, ease: 'easeOut' }}
+      className="surface-card overflow-hidden"
     >
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex items-center justify-between gap-3 px-5 py-4 bg-primary-soft border-b border-border">
         <div>
-          <h3 className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">
-            Recent Activity
-          </h3>
-          <p className="text-xs text-zinc-400 dark:text-zinc-500">
-            Latest application updates
-          </p>
+          <h3 className="text-sm font-bold text-ink">Recent Activity</h3>
+          <p className="text-xs text-ink-muted mt-0.5">Latest application updates</p>
         </div>
         <button
-          className="text-xs font-medium text-brand-600 dark:text-brand-400 hover:underline"
+          type="button"
+          className="text-xs font-semibold text-primary hover:text-primary-hover hover:underline cursor-pointer shrink-0"
           onClick={() => navigate('/applications')}
         >
           View all →
         </button>
       </div>
 
-      {activities.length === 0 ? (
-        <div className="py-8 text-center text-sm text-zinc-400 dark:text-zinc-500">
-          No applications yet. Start tracking your journey!
-        </div>
-      ) : (
-        <div className="divide-y divide-zinc-100 dark:divide-zinc-800">
-          {activities.map((item, i) => {
-            const initials = item.companyName
-              .split(' ')
-              .map(w => w[0])
-              .join('')
-              .toUpperCase()
-              .slice(0, 2);
+      <div className="px-5 py-2">
+        {activities.length === 0 ? (
+          <div className="py-10 text-center text-sm text-ink-muted">
+            No applications yet. Start tracking your journey!
+          </div>
+        ) : (
+          <div className="divide-y divide-border">
+            {activities.map((item, i) => {
+              const initials = item.companyName
+                .split(' ')
+                .map((w) => w[0])
+                .join('')
+                .toUpperCase()
+                .slice(0, 2);
 
-            const statusKey = item.status as ApplicationStatus;
-            const statusLabel = STATUS_LABELS[statusKey] ?? item.status;
-            const statusColor = STATUS_COLORS[statusKey]?.badge ?? 'text-zinc-500 bg-zinc-100';
-            const logoColor = LOGO_COLORS[i % LOGO_COLORS.length];
-            const timeAgo = relativeTime(item.updatedAt);
+              const statusKey = item.status as ApplicationStatus;
+              const statusLabel = STATUS_LABELS[statusKey] ?? item.status;
+              const statusConfig = STATUS_COLORS[statusKey];
+              const avatarCls = AVATAR_CLASSES[i % AVATAR_CLASSES.length];
+              const timeAgo = relativeTime(item.updatedAt);
 
-            return (
-              <motion.div
-                key={item.id}
-                initial={{ opacity: 0, x: -8 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.3, delay: 0.5 + i * 0.05 }}
-                className="flex items-center gap-4 py-3 group"
-              >
-                {/* Company Logo */}
-                <div
-                  className="w-9 h-9 rounded-xl flex items-center justify-center text-white text-sm font-bold shrink-0"
-                  style={{ backgroundColor: logoColor }}
+              return (
+                <motion.div
+                  key={item.id}
+                  initial={{ opacity: 0, x: -8 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.25, delay: 0.35 + i * 0.04 }}
+                  className="flex flex-wrap sm:flex-nowrap items-center gap-3 sm:gap-4 py-3"
                 >
-                  {initials}
-                </div>
+                  {/* Company Monogram */}
+                  <div
+                    className={`w-9 h-9 rounded-xl flex items-center justify-center text-xs font-bold shrink-0 ${avatarCls}`}
+                  >
+                    {initials}
+                  </div>
 
-                {/* Role & Company */}
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200 truncate">
-                    {item.role}
-                  </p>
-                  <p className="text-xs text-zinc-400 dark:text-zinc-500 truncate">
-                    {item.companyName}
-                  </p>
-                </div>
+                  {/* Role & Company */}
+                  <div className="flex-1 min-w-[140px]">
+                    <p className="text-sm font-semibold text-ink truncate">{item.role}</p>
+                    <p className="text-xs text-ink-muted truncate">{item.companyName}</p>
+                  </div>
 
-                {/* Status Badge */}
-                <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${statusColor}`}>
-                  {statusLabel}
-                </span>
+                  {/* Status Badge */}
+                  <StatusBadge
+                    label={statusLabel}
+                    badgeClassName={
+                      statusConfig?.badge ??
+                      'bg-status-withdrawn-bg text-status-withdrawn-text border-status-withdrawn-border'
+                    }
+                    dotColor={statusConfig?.dot}
+                  />
 
-                {/* Time */}
-                <span className="text-xs text-zinc-400 dark:text-zinc-500 shrink-0 w-14 text-right">
-                  {timeAgo}
-                </span>
-              </motion.div>
-            );
-          })}
-        </div>
-      )}
+                  {/* Time */}
+                  <span className="text-xs text-ink-muted shrink-0 w-14 text-right tabular-nums">
+                    {timeAgo}
+                  </span>
+                </motion.div>
+              );
+            })}
+          </div>
+        )}
+      </div>
     </motion.div>
   );
 };

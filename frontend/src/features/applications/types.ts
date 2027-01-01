@@ -17,12 +17,30 @@ export const STATUS_LABELS: Record<ApplicationStatus, string> = {
 };
 
 export const STATUS_COLORS: Record<ApplicationStatus, { badge: string; dot: string }> = {
-  APPLIED:   { badge: 'bg-brand-50   text-brand-700  dark:bg-brand-950  dark:text-brand-300',  dot: '#8b5cf6' },
-  OA:        { badge: 'bg-cyan-50    text-cyan-700   dark:bg-cyan-950   dark:text-cyan-300',    dot: '#06b6d4' },
-  INTERVIEW: { badge: 'bg-amber-50   text-amber-700  dark:bg-amber-950  dark:text-amber-300',   dot: '#f59e0b' },
-  OFFER:     { badge: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300', dot: '#10b981' },
-  REJECTED:  { badge: 'bg-red-50     text-red-700    dark:bg-red-950    dark:text-red-300',      dot: '#f43f5e' },
-  WITHDRAWN: { badge: 'bg-zinc-100   text-zinc-500   dark:bg-zinc-800   dark:text-zinc-400',     dot: '#a1a1aa' },
+  APPLIED: {
+    badge: 'bg-status-applied-bg text-status-applied-text border-status-applied-border',
+    dot: 'var(--color-status-applied-dot)',
+  },
+  OA: {
+    badge: 'bg-status-oa-bg text-status-oa-text border-status-oa-border',
+    dot: 'var(--color-status-oa-dot)',
+  },
+  INTERVIEW: {
+    badge: 'bg-status-interview-bg text-status-interview-text border-status-interview-border',
+    dot: 'var(--color-status-interview-dot)',
+  },
+  OFFER: {
+    badge: 'bg-status-offer-bg text-status-offer-text border-status-offer-border',
+    dot: 'var(--color-status-offer-dot)',
+  },
+  REJECTED: {
+    badge: 'bg-status-rejected-bg text-status-rejected-text border-status-rejected-border',
+    dot: 'var(--color-status-rejected-dot)',
+  },
+  WITHDRAWN: {
+    badge: 'bg-status-withdrawn-bg text-status-withdrawn-text border-status-withdrawn-border',
+    dot: 'var(--color-status-withdrawn-dot)',
+  },
 };
 
 export const ALL_STATUSES: ApplicationStatus[] = [

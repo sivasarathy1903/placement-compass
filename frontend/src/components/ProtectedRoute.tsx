@@ -7,10 +7,11 @@ const ProtectedRoute: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-zinc-50 dark:bg-zinc-950 transition-colors duration-200">
-        <div className="flex flex-col items-center gap-3">
-          <div className="animate-spin rounded-full h-8 w-8 border-2 border-brand-500 border-t-transparent"></div>
-          <span className="text-zinc-500 dark:text-zinc-400 text-xs font-medium">Securing session...</span>
+      <div className="flex items-center justify-center min-h-screen paper-canvas">
+        <div className="sticky-note bg-note-pink border border-border px-8 py-6 flex flex-col items-center gap-3">
+          <span aria-hidden="true" className="sticky-tape" />
+          <div className="animate-spin rounded-full h-8 w-8 border-2 border-primary border-t-transparent" />
+          <span className="text-ink-muted text-xs font-semibold">Securing session...</span>
         </div>
       </div>
     );

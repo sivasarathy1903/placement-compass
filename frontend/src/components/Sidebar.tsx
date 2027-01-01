@@ -11,6 +11,7 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
   CalendarIcon,
+  XMarkIcon,
 } from '@heroicons/react/24/outline';
 import { useAuth } from '../context/AuthContext';
 
@@ -29,112 +30,148 @@ const navItems: NavItem[] = [
   { label: 'Analytics',    to: '/analytics',    icon: <ChartBarIcon className="w-5 h-5" /> },
 ];
 
-const Sidebar: React.FC = () => {
+interface SidebarProps {
+  mobileOpen?: boolean;
+  onMobileClose?: () => void;
+}
+
+const Sidebar: React.FC<SidebarProps> = ({ mobileOpen = false, onMobileClose }) => {
   const [collapsed, setCollapsed] = useState(false);
   const { logout } = useAuth();
   const navigate = useNavigate();
 
   const handleLogout = async () => {
     await logout();
+    onMobileClose?.();
     navigate('/login');
   };
 
-  return (
-    <motion.aside
-      animate={{ width: collapsed ? 72 : 240 }}
-      transition={{ duration: 0.25, ease: 'easeInOut' }}
-      className="relative flex flex-col h-screen bg-white dark:bg-zinc-900 border-r border-zinc-200 dark:border-zinc-800 shrink-0 overflow-hidden"
-    >
-      {/* Brand */}
-      <div className="flex items-center gap-3 px-4 py-5 border-b border-zinc-100 dark:border-zinc-800">
-        <div className="flex items-center justify-center w-9 h-9 rounded-xl bg-brand-600 shrink-0">
-          {/* Compass icon as SVG inline */}
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+  const renderBrand = (showLabel: boolean) => (
+    <div className="flex items-center justify-between gap-3 px-4 py-5 border-b border-border">
+      <div className="flex items-center gap-3 min-w-0">
+        <div className="flex items-center justify-center w-9 h-9 rounded-xl bg-primary text-white shrink-0 shadow-sm">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
             <circle cx="12" cy="12" r="10" />
             <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
           </svg>
         </div>
-        <AnimatePresence>
-          {!collapsed && (
-            <motion.span
-              initial={{ opacity: 0, x: -8 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -8 }}
-              transition={{ duration: 0.15 }}
-              className="text-sm font-bold text-zinc-900 dark:text-white tracking-tight leading-tight"
-            >
-              Placement<br/>Compass
-            </motion.span>
-          )}
-        </AnimatePresence>
+        {showLabel && (
+          <div className="min-w-0">
+            <span className="block text-sm font-bold text-ink tracking-tight leading-tight">
+              Placement Compass
+            </span>
+            <span className="block font-hand text-base text-primary leading-none mt-0.5">
+              your sticky board
+            </span>
+          </div>
+        )}
       </div>
+      {onMobileClose && (
+        <button
+          type="button"
+          onClick={onMobileClose}
+          aria-label="Close navigation menu"
+          className="md:hidden p-1.5 rounded-lg text-ink-muted hover:text-primary hover:bg-primary-soft transition-colors cursor-pointer"
+        >
+          <XMarkIcon className="w-5 h-5" />
+        </button>
+      )}
+    </div>
+  );
 
-      {/* Navigation Links */}
-      <nav className="flex-1 flex flex-col gap-1 p-3 overflow-y-auto">
+  const renderNav = (isCollapsed: boolean, closeOnClick = false) => (
+    <>
+      <nav className="flex-1 flex flex-col gap-1 p-3 overflow-y-auto" aria-label="Main navigation">
         {navItems.map((item) => (
           <NavLink
             key={item.to}
             to={item.to}
             end={item.to === '/dashboard'}
-            className={({ isActive }) =>
-              `sidebar-link ${isActive ? 'active' : ''}`
-            }
-            title={collapsed ? item.label : undefined}
+            onClick={closeOnClick ? onMobileClose : undefined}
+            className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}
+            title={isCollapsed ? item.label : undefined}
           >
             <span className="shrink-0">{item.icon}</span>
-            <AnimatePresence>
-              {!collapsed && (
-                <motion.span
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.1 }}
-                >
-                  {item.label}
-                </motion.span>
-              )}
-            </AnimatePresence>
+            {!isCollapsed && <span>{item.label}</span>}
           </NavLink>
         ))}
       </nav>
 
-      {/* Logout */}
-      <div className="p-3 border-t border-zinc-100 dark:border-zinc-800">
+      <div className="p-3 border-t border-border">
         <button
+          type="button"
           onClick={handleLogout}
-          title={collapsed ? 'Logout' : undefined}
-          className="sidebar-link w-full hover:!bg-red-50 hover:!text-red-600 dark:hover:!bg-red-950 dark:hover:!text-red-400 transition-colors"
+          title={isCollapsed ? 'Logout' : undefined}
+          className="sidebar-link w-full hover:bg-status-rejected-bg hover:text-status-rejected-text transition-colors cursor-pointer"
         >
           <span className="shrink-0">
             <ArrowRightStartOnRectangleIcon className="w-5 h-5" />
           </span>
-          <AnimatePresence>
-            {!collapsed && (
-              <motion.span
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.1 }}
-              >
-                Logout
-              </motion.span>
-            )}
-          </AnimatePresence>
+          {!isCollapsed && <span>Logout</span>}
         </button>
       </div>
+    </>
+  );
 
-      {/* Collapse Toggle Button */}
-      <button
-        onClick={() => setCollapsed(!collapsed)}
-        className="absolute top-[74px] -right-3 z-10 w-6 h-6 flex items-center justify-center rounded-full bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 shadow-sm text-zinc-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors"
-        aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+  return (
+    <>
+      {/* Desktop sidebar */}
+      <motion.aside
+        animate={{ width: collapsed ? 76 : 244 }}
+        transition={{ duration: 0.22, ease: 'easeInOut' }}
+        className="relative hidden md:flex flex-col h-screen bg-surface border-r border-border shrink-0 overflow-visible"
       >
-        {collapsed
-          ? <ChevronRightIcon className="w-3 h-3" />
-          : <ChevronLeftIcon className="w-3 h-3" />
-        }
-      </button>
-    </motion.aside>
+        <div className="flex flex-col h-full overflow-hidden">
+          {renderBrand(!collapsed)}
+          {renderNav(collapsed)}
+        </div>
+
+        {/* Collapse Toggle Button */}
+        <button
+          type="button"
+          onClick={() => setCollapsed(!collapsed)}
+          className="absolute top-[74px] -right-3 z-10 w-6 h-6 flex items-center justify-center rounded-full bg-surface border border-border shadow-sm text-ink-muted hover:text-primary hover:bg-primary-soft transition-colors cursor-pointer"
+          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+        >
+          {collapsed ? <ChevronRightIcon className="w-3.5 h-3.5" /> : <ChevronLeftIcon className="w-3.5 h-3.5" />}
+        </button>
+      </motion.aside>
+
+      {/* Mobile drawer sidebar */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <div className="fixed inset-0 z-50 md:hidden flex">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={onMobileClose}
+              className="fixed inset-0 bg-ink/35 backdrop-blur-[2px]"
+            />
+            <motion.aside
+              initial={{ x: -260 }}
+              animate={{ x: 0 }}
+              exit={{ x: -260 }}
+              transition={{ duration: 0.22, ease: 'easeOut' }}
+              className="relative z-10 flex flex-col w-64 max-w-[82vw] h-full bg-surface border-r border-border shadow-xl"
+            >
+              {renderBrand(true)}
+              {renderNav(false, true)}
+            </motion.aside>
+          </div>
+        )}
+      </AnimatePresence>
+    </>
   );
 };
 

@@ -1,34 +1,108 @@
-import api from '../../services/api';
+import { supabase } from '../../lib/supabase';
 import type { Resume, UploadPayload } from './types';
 
+const BUCKET = 'resumes';
+
+function mapResume(row: any): Resume {
+  return {
+    id: row.id,
+    originalFilename: row.original_filename,
+    label: row.label,
+    contentType: row.content_type,
+    sizeBytes: Number(row.size_bytes),
+    isActive: Boolean(row.is_active),
+    createdAt: row.created_at,
+  };
+}
+
 export const resumeService = {
-  /** POST /api/resumes */
-  upload: (payload: UploadPayload, onUploadProgress?: (progressEvent: any) => void): Promise<Resume> => {
-    const formData = new FormData();
-    formData.append('file', payload.file);
-    if (payload.label) {
-      formData.append('label', payload.label);
+  upload: async (
+    payload: UploadPayload,
+    onUploadProgress?: (progressEvent: { loaded: number; total: number }) => void
+  ): Promise<Resume> => {
+    const { data: { user }, error: userError } = await supabase.auth.getUser();
+    if (userError || !user) {
+      throw new Error('You must be signed in to upload a resume.');
     }
-    return api
-      .post<Resume>('/api/resumes', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-        onUploadProgress,
+
+    if (payload.file.size > 10 * 1024 * 1024) {
+      throw Object.assign(new Error('File size exceeds 10 MB limit.'), {
+        response: { status: 413 },
+      });
+    }
+
+    const safeName = payload.file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+    const storagePath = `${user.id}/${Date.now()}-${safeName}`;
+
+    onUploadProgress?.({ loaded: Math.round(payload.file.size * 0.2), total: payload.file.size });
+
+    const { error: uploadError } = await supabase.storage
+      .from(BUCKET)
+      .upload(storagePath, payload.file, {
+        contentType: payload.file.type,
+        upsert: false,
+      });
+
+    if (uploadError) throw uploadError;
+
+    onUploadProgress?.({ loaded: Math.round(payload.file.size * 0.8), total: payload.file.size });
+
+    const { count } = await supabase
+      .from('resumes')
+      .select('id', { count: 'exact', head: true });
+
+    const isFirstResume = (count ?? 0) === 0;
+    const label = payload.label?.trim() || payload.file.name.replace(/\.[^/.]+$/, '');
+
+    const { data, error: insertError } = await supabase
+      .from('resumes')
+      .insert({
+        label,
+        original_filename: payload.file.name,
+        storage_path: storagePath,
+        content_type: payload.file.type,
+        size_bytes: payload.file.size,
+        is_active: isFirstResume,
       })
-      .then(r => r.data);
+      .select('*')
+      .single();
+
+    if (insertError) {
+      // Clean up orphaned file if metadata insert fails
+      await supabase.storage.from(BUCKET).remove([storagePath]);
+      throw insertError;
+    }
+
+    onUploadProgress?.({ loaded: payload.file.size, total: payload.file.size });
+    return mapResume(data);
   },
 
-  /** GET /api/resumes */
-  list: (): Promise<Resume[]> =>
-    api.get<Resume[]>('/api/resumes').then(r => r.data),
+  list: async (): Promise<Resume[]> => {
+    const { data, error } = await supabase
+      .from('resumes')
+      .select('*')
+      .order('created_at', { ascending: false });
 
-  /** GET /api/resumes/{id}/download */
+    if (error) throw error;
+    return (data ?? []).map(mapResume);
+  },
+
   download: async (id: string, filename: string): Promise<void> => {
-    const response = await api.get(`/api/resumes/${id}/download`, {
-      responseType: 'blob', // Important for file downloads
-    });
-    
-    // Create blob link to download
-    const url = window.URL.createObjectURL(new Blob([response.data]));
+    const { data: row, error: metaError } = await supabase
+      .from('resumes')
+      .select('storage_path')
+      .eq('id', id)
+      .single();
+
+    if (metaError) throw metaError;
+
+    const { data: blob, error: downloadError } = await supabase.storage
+      .from(BUCKET)
+      .download(row.storage_path);
+
+    if (downloadError) throw downloadError;
+
+    const url = window.URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
     link.setAttribute('download', filename);
@@ -38,11 +112,28 @@ export const resumeService = {
     window.URL.revokeObjectURL(url);
   },
 
-  /** PATCH /api/resumes/{id}/active */
-  setActive: (id: string): Promise<Resume> =>
-    api.patch<Resume>(`/api/resumes/${id}/active`).then(r => r.data),
+  setActive: async (id: string): Promise<Resume> => {
+    const { data, error } = await supabase.rpc('set_active_resume', { target_id: id });
+    if (error) throw error;
+    return mapResume(data);
+  },
 
-  /** DELETE /api/resumes/{id} */
-  delete: (id: string): Promise<void> =>
-    api.delete(`/api/resumes/${id}`).then(() => undefined),
+  delete: async (id: string): Promise<void> => {
+    const { data: row, error: metaError } = await supabase
+      .from('resumes')
+      .select('storage_path')
+      .eq('id', id)
+      .single();
+
+    if (metaError) throw metaError;
+
+    const { error: deleteError } = await supabase
+      .from('resumes')
+      .delete()
+      .eq('id', id);
+
+    if (deleteError) throw deleteError;
+
+    await supabase.storage.from(BUCKET).remove([row.storage_path]);
+  },
 };
